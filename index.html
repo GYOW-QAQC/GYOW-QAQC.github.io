@@ -235,7 +235,11 @@
       text: 'AQL sampling plan: sample size, Ac and Re by lot size, inspection level and regime.' }
   ];
 
+  // /#staff, /#all, /#ref open the hub filtered (links from the rail on the tool pages)
   const st = { cat: '', q: '' };
+  const fromHash = () => { const h = location.hash.slice(1); st.cat = CATS.some(c => c.id === h) ? h : ''; };
+  fromHash();
+  window.addEventListener('hashchange', () => { fromHash(); render(); });
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const catLabel = (id) => (CATS.find(c => c.id === id) || {}).label || '';
 
