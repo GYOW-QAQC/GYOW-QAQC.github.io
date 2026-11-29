@@ -6,16 +6,19 @@
 <title>QAQC Hub</title>
 <meta name="description" content="Oko Gold GYOW QA/QC tools">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#0b3b22">
+<meta name="theme-color" content="#00485a">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/maskable-192.png">
 <style>
   :root {
-    --green-900: #0b3b22; --green-700: #015f2d; --green-600: #0c7a3e; --green-100: #e3f1e8; --green-50: #f1f8f3;
-    --yellow: #fcd116; --yellow-100: #fff6cc; --red: #d40a16;
-    --ink: #15241b; --muted: #617068; --line: #e6dcbc; --bg: #f7ebc8; --card: #ffffff;
-    --side-bg: #2c3430; --side-ink: #e7ede9; --side-muted: #9aaba1; --side-line: rgba(255, 255, 255, .09);
-    --shadow: 0 1px 2px rgba(16, 40, 26, .05), 0 8px 24px rgba(16, 40, 26, .06);
+    /* 2.0: mesma paleta da Home e dos dashboards (teal + gold do brand kit). Nomes "green" mantidos pra nao mexer no resto. */
+    --green-900: #003d54; --green-700: #005471; --green-600: #0a6a8c; --green-100: #e3eff3; --green-50: #f1f7f9;
+    --yellow: #C3942C; --yellow-100: #f8f0dc; --red: #D54C2C;
+    --ink: #1d2b33; --muted: #6a7b84; --line: #d9e2e6; --bg: #eef3f5; --card: #ffffff;
+    --side-bg: #00485a; --side-ink: #ffffff; --side-muted: rgba(255, 255, 255, .55); --side-line: rgba(255, 255, 255, .14);
+    --shadow: 0 8px 24px rgba(0, 55, 75, .09);
+    --head: 'Montserrat', "Segoe UI", system-ui, sans-serif;
     --side: 248px;
   }
   * { box-sizing: border-box; }
@@ -36,7 +39,9 @@
   .nav button, .nav a { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border: 0; border-radius: 10px;
     background: none; cursor: pointer; text-align: left; text-decoration: none; font-weight: 600; color: var(--side-ink); }
   .nav button:hover, .nav a:hover { background: rgba(255, 255, 255, .07); }
-  .nav button.on { background: var(--green-600); color: #fff; box-shadow: inset 3px 0 0 var(--yellow); }
+  .nav button.on { background: rgba(255, 255, 255, .10); color: #fff; box-shadow: inset 3px 0 0 var(--yellow); }
+  .nav button.on svg { color: var(--yellow); }
+  .brand b, .welcome h1, .card h3, .tag, .card .act, .chips button, .side h4 { font-family: var(--head); }
   .nav svg { width: 18px; height: 18px; flex: none; }
   .nav .count { margin-left: auto; font-size: 12px; font-weight: 700; opacity: .7; }
   .side .spacer { flex: 1; }
@@ -67,10 +72,11 @@
 
   .welcome { position: relative; overflow: hidden; display: flex; align-items: center; gap: 18px; padding: 20px 22px 20px 54px;
     border-radius: 18px; color: #fff; box-shadow: var(--shadow);
-    background: radial-gradient(700px 240px at 90% -20%, rgba(19, 132, 74, .6), transparent 60%), linear-gradient(150deg, var(--green-900), var(--green-700)); }
+    background: radial-gradient(700px 240px at 90% -20%, rgba(40, 140, 170, .45), transparent 60%), linear-gradient(150deg, var(--green-900), var(--green-700)); }
   .welcome::before, .welcome::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; clip-path: polygon(0 0, 100% 50%, 0 100%); }
-  .welcome::before { width: 38px; background: var(--yellow); }
-  .welcome::after { width: 20px; background: var(--red); }
+  /* seta da bandeira da Guiana nas cores originais (João, 29-Nov) */
+  .welcome::before { width: 38px; background: #fcd116; }
+  .welcome::after { width: 20px; background: #d40a16; }
   .welcome img { width: 86px; height: 86px; flex: none; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .3)); }
   .welcome h1 { margin: 0; font-size: clamp(22px, 3.2vw, 30px); line-height: 1.15; }
   .welcome p { margin: 4px 0 0; color: rgba(255, 255, 255, .85); }
@@ -79,31 +85,33 @@
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chips button { border: 1px solid var(--line); background: var(--card); padding: 6px 14px; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 14px; }
   .chips button:hover { border-color: var(--green-600); }
-  .chips button.on { background: var(--yellow); border-color: var(--yellow); color: #1b1b1b; }
+  .chips button.on { background: var(--green-700); border-color: var(--green-700); color: #fff; }
   .search { margin-left: auto; position: relative; flex: 0 1 300px; }
   .search input { width: 100%; padding: 9px 12px 9px 36px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); outline: none; }
   .search input:focus { border-color: var(--green-600); box-shadow: 0 0 0 3px var(--green-100); }
   .search svg { position: absolute; left: 11px; top: 50%; width: 17px; height: 17px; transform: translateY(-50%); color: var(--muted); }
 
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-  .card { display: flex; flex-direction: column; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+  .card { display: flex; flex-direction: column; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
   .card .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
   .ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; }
   .ico svg { width: 22px; height: 22px; }
   .ico.g { background: var(--green-100); color: var(--green-700); }
   .ico.y { background: var(--yellow-100); color: #8a6a00; }
-  .ico.r { background: #fde4e5; color: var(--red); }
+  .ico.r { background: #f5e6e7; color: #710711; }
   .ico.k { background: #e9eeeb; color: #2e3a33; }
-  .tag { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
-    background: #eef2ef; border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+  .tag { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+    background: #eef3f5; border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+  .ico.k { background: #eef3f5; color: #3d4c55; }
   .card h3 { margin: 12px 0 4px; font-size: 16.5px; line-height: 1.25; }
   .card p { margin: 0; font-size: 14px; color: var(--muted); flex: 1; }
   .card .act { margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 12px; border-radius: 10px;
-    font-weight: 700; font-size: 14px; text-decoration: none; background: var(--green-700); color: #fff; transition: background .15s ease; }
-  .card a.act:hover { background: var(--green-600); }
+    font-weight: 700; font-size: 13.5px; text-decoration: none; background: #fff; color: var(--green-700);
+    border: 1px solid #b9cfd8; transition: background .15s ease, color .15s ease; }
+  .card a.act:hover { background: var(--green-700); border-color: var(--green-700); color: #fff; }
   .card a.act:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
   .card .act svg { width: 16px; height: 16px; }
-  .card.soon .act { background: #eef2ef; color: var(--muted); cursor: default; }
+  .card.soon .act { background: #f1f4f6; border-color: transparent; color: var(--muted); cursor: default; }
   .empty { padding: 28px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 16px; }
 
   footer { margin-top: 28px; font-size: 13px; color: var(--muted); }
