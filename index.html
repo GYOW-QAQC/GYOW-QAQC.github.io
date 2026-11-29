@@ -16,59 +16,54 @@
     --green-900: #003d54; --green-700: #005471; --green-600: #0a6a8c; --green-100: #e3eff3; --green-50: #f1f7f9;
     --yellow: #C3942C; --yellow-100: #f8f0dc; --red: #D54C2C;
     --ink: #1d2b33; --muted: #6a7b84; --line: #d9e2e6; --bg: #eef3f5; --card: #ffffff;
-    --side-bg: #00485a; --side-ink: #ffffff; --side-muted: rgba(255, 255, 255, .55); --side-line: rgba(255, 255, 255, .14);
+    --on: #2e9e5b; --off: #D54C2C;
     --shadow: 0 8px 24px rgba(0, 55, 75, .09);
     --head: 'Montserrat', "Segoe UI", system-ui, sans-serif;
-    --side: 248px;
+    --rail: 60px;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI", Roboto, system-ui, -apple-system, Arial, sans-serif; }
   button, input { font: inherit; color: inherit; }
   a { color: inherit; }
+  .welcome h1, .card h3, .tag, .card .act, .chips button, .state { font-family: var(--head); }
 
-  /* ---------- sidebar ---------- */
-  .side { position: fixed; inset: 0 auto 0 0; width: var(--side); background: var(--side-bg); color: var(--side-ink); border-right: 1px solid var(--side-line);
-    display: flex; flex-direction: column; padding: 18px 14px; z-index: 30; transition: transform .2s ease; }
-  .brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 18px; text-decoration: none; }
-  .brand img { width: 44px; height: 44px; }
-  .brand b { display: block; font-size: 17px; line-height: 1.1; color: #fff; }
-  .brand small { display: block; font-size: 12px; color: var(--side-muted); }
-  .side h4 { margin: 14px 8px 6px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--side-muted); font-weight: 700; }
-  .nav { display: flex; flex-direction: column; gap: 2px; }
-  .nav button, .nav a { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border: 0; border-radius: 10px;
-    background: none; cursor: pointer; text-align: left; text-decoration: none; font-weight: 600; color: var(--side-ink); }
-  .nav button:hover, .nav a:hover { background: rgba(255, 255, 255, .07); }
-  .nav button.on { background: rgba(255, 255, 255, .10); color: #fff; box-shadow: inset 3px 0 0 var(--yellow); }
-  .nav button.on svg { color: var(--yellow); }
-  .brand b, .welcome h1, .card h3, .tag, .card .act, .chips button, .side h4 { font-family: var(--head); }
-  .nav svg { width: 18px; height: 18px; flex: none; }
-  .nav .count { margin-left: auto; font-size: 12px; font-weight: 700; opacity: .7; }
-  .side .spacer { flex: 1; }
-  .collapse { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 10px; padding: 8px 12px; border: 0; border-radius: 10px;
-    background: none; color: var(--side-muted); cursor: pointer; font-weight: 600; font-size: 13px; }
-  .collapse:hover { background: rgba(255, 255, 255, .07); color: var(--side-ink); }
-  .collapse svg { width: 18px; height: 18px; flex: none; transition: transform .2s ease; }
+  /* ---------- rail: same look as the dashboards Home; here it pushes the cards aside when it opens on hover ---------- */
+  .rail { position: fixed; left: 0; top: 0; height: 100vh; width: var(--rail); background: #00485a; z-index: 1000;
+    display: flex; flex-direction: column; overflow: hidden; transition: width .18s ease, transform .2s ease; font-family: var(--head); }
+  .r-brand { height: 62px; display: flex; align-items: center; gap: 12px; padding: 0 14px; border-bottom: 1px solid rgba(255, 255, 255, .16);
+    flex: none; text-decoration: none; }
+  .r-brand img { width: 32px; height: 32px; flex: none; }
+  .r-btxt { color: #fff; font-weight: 800; font-size: 13px; letter-spacing: .02em; white-space: nowrap; }
+  .r-list { flex: 1 1 auto; display: flex; flex-direction: column; padding: 8px 0; overflow-y: auto; overflow-x: hidden; }
+  .r-item { position: relative; height: 46px; display: flex; align-items: center; gap: 14px; padding: 0 18px; width: 100%;
+    border: 0; background: none; cursor: pointer; font: inherit; text-align: left;
+    color: rgba(255, 255, 255, .62); text-decoration: none; white-space: nowrap; flex: none; }
+  .r-count { margin-left: auto; font-size: 12px; font-weight: 700; opacity: .7; }
+  .r-item svg { width: 22px; height: 22px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .r-lbl { font-size: 13px; font-weight: 600; }
+  .r-item:hover { color: #fff; background: rgba(255, 255, 255, .07); }
+  .r-item.active { color: #fff; }
+  .r-item.active::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--yellow); }
+  .r-item.active svg { stroke: var(--yellow); }
+  .r-sep { height: 1px; background: rgba(255, 255, 255, .32); margin: 10px 14px; flex: none; }
+  .r-grp { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .4);
+    white-space: nowrap; overflow: hidden; flex: none; padding: 6px 18px 4px; }
+  .r-scrim { display: none; }
   @media (min-width: 901px) {
-    body.mini { --side: 72px; }
-    body.mini .side { padding: 18px 10px; }
-    body.mini .lbl, body.mini .side h4, body.mini .nav .count { display: none; }
-    body.mini .brand { justify-content: center; padding: 2px 0 18px; }
-    body.mini .nav button, body.mini .nav a, body.mini .collapse { justify-content: center; padding: 10px 0; }
-    body.mini .who { justify-content: center; padding: 8px 0; background: none; border: 0; }
-    body.mini .collapse svg { transform: rotate(180deg); }
+    .r-btxt, .r-lbl, .r-grp, .r-count { opacity: 0; transition: opacity .15s; }
+    .r-grp { height: 0; padding: 0 18px; }
+    .rail:hover { width: 256px; }
+    .rail:hover .r-btxt, .rail:hover .r-lbl, .rail:hover .r-grp, .rail:hover .r-count { opacity: 1; }
+    .rail:hover .r-count { opacity: .7; }
+    .rail:hover .r-grp { height: auto; padding: 6px 18px 4px; }
+    .rail:hover ~ .main { margin-left: 256px; }
   }
-  .side, .main { transition: width .2s ease, margin-left .2s ease; }
-  .who { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: rgba(255, 255, 255, .06); border: 1px solid var(--side-line); }
-  .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--green-600); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none; }
-  .who b { display: block; font-size: 13px; line-height: 1.2; }
-  .who b { color: #fff; }
-  .who small { color: var(--side-muted); font-size: 12px; }
 
   /* ---------- main ---------- */
-  .main { margin-left: var(--side); min-height: 100vh; }
+  .main { margin-left: var(--rail); min-height: 100vh; transition: margin-left .18s ease; }
   .topbar { display: none; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 28px 40px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 24px 28px 40px; }
 
   .welcome { position: relative; overflow: hidden; display: flex; align-items: center; gap: 18px; padding: 20px 22px 20px 54px;
     border-radius: 18px; color: #fff; box-shadow: var(--shadow);
@@ -81,7 +76,7 @@
   .welcome h1 { margin: 0; font-size: clamp(22px, 3.2vw, 30px); line-height: 1.15; }
   .welcome p { margin: 4px 0 0; color: rgba(255, 255, 255, .85); }
 
-  .tools-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 24px 0 14px; }
+  .tools-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 24px 0 16px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chips button { border: 1px solid var(--line); background: var(--card); padding: 6px 14px; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 14px; }
   .chips button:hover { border-color: var(--green-600); }
@@ -91,18 +86,23 @@
   .search input:focus { border-color: var(--green-600); box-shadow: 0 0 0 3px var(--green-100); }
   .search svg { position: absolute; left: 11px; top: 50%; width: 17px; height: 17px; transform: translateY(-50%); color: var(--muted); }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  /* one block per category, 4 cards per row; a thin line between blocks */
+  .sec + .sec { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
   .card { display: flex; flex-direction: column; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
   .card .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-  .ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; }
+  .card .meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex: none; }
   .ico svg { width: 22px; height: 22px; }
   .ico.g { background: var(--green-100); color: var(--green-700); }
   .ico.y { background: var(--yellow-100); color: #8a6a00; }
-  .ico.r { background: #f5e6e7; color: #710711; }
-  .ico.k { background: #e9eeeb; color: #2e3a33; }
+  .ico.r { background: #fbe9e4; color: #a8361b; }
+  .ico.k { background: #eef3f5; color: #3d4c55; }
   .tag { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
     background: #eef3f5; border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
-  .ico.k { background: #eef3f5; color: #3d4c55; }
+  .state { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .state i { width: 9px; height: 9px; border-radius: 50%; background: var(--off); box-shadow: 0 0 0 3px rgba(213, 76, 44, .15); }
+  .state.on i { background: var(--on); box-shadow: 0 0 0 3px rgba(46, 158, 91, .15); }
   .card h3 { margin: 12px 0 4px; font-size: 16.5px; line-height: 1.25; }
   .card p { margin: 0; font-size: 14px; color: var(--muted); flex: 1; }
   .card .act { margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 12px; border-radius: 10px;
@@ -117,56 +117,52 @@
   footer { margin-top: 28px; font-size: 13px; color: var(--muted); }
   footer p { margin: 4px 0; }
 
-  .scrim { display: none; }
-
   /* ---------- large screens: fill the width and scale up ---------- */
-  @media (min-width: 1400px) {
-    .wrap { max-width: 1500px; zoom: 1.1; }
-    .grid { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; }
-  }
+  @media (min-width: 1400px) { .wrap { max-width: 1500px; zoom: 1.1; } .grid { gap: 18px; } }
   @media (min-width: 1700px) { .wrap { zoom: 1.22; } }
   @media (min-width: 2300px) { .wrap { zoom: 1.45; } }
+  @media (max-width: 1180px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-  /* ---------- tablet and phone ---------- */
+  /* ---------- tablet and phone: top bar, rail slides in full width ---------- */
   @media (max-width: 900px) {
-    .collapse { display: none; }
-    .side { transform: translateX(-100%); box-shadow: 0 0 40px rgba(0, 0, 0, .15); }
-    body.menu .side { transform: none; }
-    body.menu .scrim { display: block; position: fixed; inset: 0; background: rgba(10, 30, 18, .35); z-index: 20; }
+    .rail { width: 256px; transform: translateX(-100%); box-shadow: 0 0 40px rgba(0, 0, 0, .2); }
+    body.menu .rail { transform: none; }
+    body.menu .r-scrim { display: block; position: fixed; inset: 0; background: rgba(0, 30, 40, .26); z-index: 990; }
     .main { margin-left: 0; }
     .topbar { display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 10; padding: 10px 16px;
-      background: var(--side-bg); color: var(--side-ink); border-bottom: 1px solid var(--side-line); }
+      background: #00485a; color: #fff; border-bottom: 1px solid rgba(255, 255, 255, .14); }
     .topbar img { width: 32px; height: 32px; }
-    .topbar b { font-size: 16px; color: #fff; }
-    .topbar button { margin-left: auto; border: 1px solid var(--side-line); background: rgba(255, 255, 255, .06); color: var(--side-ink); border-radius: 10px; padding: 7px 9px; cursor: pointer; }
+    .topbar b { font-family: var(--head); font-size: 16px; }
+    .topbar button { margin-left: auto; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); border-radius: 10px; padding: 7px 9px; cursor: pointer; }
     .topbar svg { width: 20px; height: 20px; display: block; }
     .wrap { padding: 16px 16px 32px; }
     .welcome { padding: 16px 16px 16px 40px; }
     .welcome::before { width: 26px; } .welcome::after { width: 14px; }
     .welcome img { width: 64px; height: 64px; }
     .search { flex-basis: 100%; margin-left: 0; order: -1; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<aside class="side" id="side">
-  <a class="brand" href="/">
-    <img src="img/logo-320.webp" alt="QA/QC Oko Gold logo" width="44" height="44">
-    <span class="lbl"><b>QAQC Hub</b><small>Oko Gold, GYOW</small></span>
+<nav class="rail" id="rail" aria-label="QAQC Hub">
+  <a class="r-brand" href="/" title="QAQC Hub">
+    <img src="img/logo-320.webp" alt="QA/QC Oko Gold logo" width="32" height="32"><span class="r-btxt">QAQC Hub</span>
   </a>
-  <h4>Menu</h4>
-  <nav class="nav" id="nav"></nav>
-  <h4>Links</h4>
-  <nav class="nav">
-    <a href="https://gminingventures.sharepoint.com/sites/OKO-QAQC" target="_blank" rel="noopener" title="OKO-QAQC SharePoint">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-      <span class="lbl">OKO-QAQC SharePoint</span></a>
-  </nav>
-  <div class="spacer"></div>
-  <div class="who" id="who"></div>
-  <button class="collapse" id="collapseBtn" title="Collapse menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg><span class="lbl">Collapse menu</span></button>
-</aside>
-<div class="scrim" id="scrim"></div>
+  <div class="r-list">
+    <div id="railCats"></div>
+    <div class="r-sep"></div>
+    <div class="r-grp">Links</div>
+    <a class="r-item" id="homeLink" target="_blank" rel="noopener" title="QA/QC Control Center (opens in a new tab, GMIN login)">
+      <svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+      <span class="r-lbl">QA/QC Control Center</span></a>
+    <a class="r-item" href="https://gminingventures.sharepoint.com/sites/OKO-QAQC" target="_blank" rel="noopener" title="OKO-QAQC SharePoint (opens in a new tab)">
+      <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span class="r-lbl">OKO-QAQC SharePoint</span></a>
+  </div>
+</nav>
+<div class="r-scrim" id="scrim"></div>
 
 <div class="main">
   <div class="topbar">
@@ -184,7 +180,7 @@
       <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="Search tools" aria-label="Search tools"></label>
     </div>
-    <div class="grid" id="grid"></div>
+    <div id="list"></div>
 
     <footer>
       <p>The tools run in your browser. Report data stays in the OKO-QAQC SharePoint library and on your device.</p>
@@ -202,82 +198,80 @@
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
     image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
     tag: '<path d="M20 12 12 20l-8-8V4h8z"/><circle cx="8" cy="8" r="1.5"/>',
-    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-    home: '<path d="m3 11 9-7 9 7"/><path d="M5 10v10h14V10"/>',
-    field: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
-    office: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
-    book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
-    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'
+    cog: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+    wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+    staff: '<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>',
+    users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.3"/><path d="M18 14.3c1.8.8 3 2.6 3 4.7"/>',
+    book: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/>'
   };
   const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
 
-  const SP_DASH = 'https://gminingventures.sharepoint.com/sites/OKO-QAQC/Documents%20partages/QAQC%20Dashboards/CONFIG/';
-  // the hub's catalogue: add a tool here when it goes live
-  const TOOLS = [
-    { name: 'Field Reports', href: 'field-reports/', icon: 'report', color: 'g', tag: 'Field + Office', groups: ['field', 'office'], ready: true,
-      text: 'Inspection reports from pre-report to issue: office, field tablet, close-out.' },
-    { name: 'ISO 2859 Sampling', href: 'iso-2859/', icon: 'table', color: 'y', tag: 'Reference', groups: ['reference', 'field'], ready: true,
-      text: 'AQL sampling plan: sample size, Ac and Re by lot size, inspection level and regime.' },
-    { name: 'Walkdown Email Builder', icon: 'mail', color: 'r', tag: 'Office', groups: ['office'], status: 'In progress',
-      text: 'Walkdown emails and invites per WBS, read live from the Handover Master Control.' },
-    { name: 'HEIC Converter', icon: 'image', color: 'k', tag: 'Field', groups: ['field'], status: 'Planned',
-      text: 'iPhone HEIC photos to JPG, on any device.' },
-    { name: 'Deficiency Photo Names', icon: 'tag', color: 'g', tag: 'Office', groups: ['office'], status: 'Planned',
-      text: 'Rename deficiency photos to DEF_WBS_ITEM_BEFORE / AFTER.' },
-    // dashboards stay in SharePoint (GMIN login); the hub only links to them.
-    // Deficiencies is the exception: a password-protected copy lives here, full screen on the tablet
-    ...[
-      ['ITR Control', SP_DASH + 'ITR%20Dashboard/published/ITR_Control_latest.html', 'r', 'ITR progress and status by WBS.'],
-      ['Deficiencies', 'deficiency-dashboard/', 'r', 'Open and closed deficiencies by priority and area, with photos.'],
-      ['Process Plant 600', SP_DASH + 'Process%20Plant%20600%20Dashboard/published/Process_Plant_600_latest.html', 'g', 'Process Plant (WBS 600) subsystem detail.'],
-      ['Construction Completion', SP_DASH + 'Construction%20Completion%20Dashboard/published/Construction_Completion_latest.html', 'y', 'Construction completion status by area.'],
-      ['Handover Control', SP_DASH + 'Handover%20Dashboard/published/Handover_Control_latest.html', 'g', 'Handover pipeline, actual vs forecast by month, by WBS group.']
-    ].map(([name, href, color, text]) => ({ name, href, external: href.startsWith(SP_DASH), locked: true, icon: 'chart', color, tag: 'Dashboard', groups: ['dashboards'], ready: true, text }))
-  ];
-  const GROUPS = [
-    { id: 'all', label: 'All tools', icon: 'home' }, { id: 'field', label: 'Field', icon: 'field' },
-    { id: 'office', label: 'Office', icon: 'office' }, { id: 'reference', label: 'Reference', icon: 'book' },
-    { id: 'dashboards', label: 'Dashboards', icon: 'chart' }
-  ];
-  const FILTERS = [{ id: 'all', label: 'All' }, { id: 'ready', label: 'Ready' }, { id: 'soon', label: 'Coming soon' }];
+  // dashboards live in SharePoint (GMIN login): the hub links only to their Home, from the rail
+  document.getElementById('homeLink').href = 'https://gminingventures.sharepoint.com/sites/OKO-QAQC/Documents%20partages/QAQC%20Dashboards/CONFIG/QAQC_Home.html';
 
-  const st = { group: 'all', filter: 'all', q: '' };
+  // categories, in display order; each one is a block of cards
+  const CATS = [
+    { id: 'staff', label: 'QA/QC Staff Only', icon: 'staff' },
+    { id: 'all', label: 'All users', icon: 'users' },
+    { id: 'ref', label: 'Reference', icon: 'book' }
+  ];
+  // the hub's catalogue: add a tool here when it goes live (ready: true = Online)
+  const TOOLS = [
+    { name: 'Field Reports', href: 'field-reports/', icon: 'report', color: 'g', cat: 'staff', ready: true,
+      text: 'Inspection reports from pre-report to issue: office, field tablet, close-out.' },
+    { name: 'Walkdown Email Builder', icon: 'mail', color: 'r', cat: 'staff', status: 'In progress',
+      text: 'Walkdown emails and invites per WBS, read live from the Handover Master Control.' },
+    { name: 'ITR Processing Tool', icon: 'cog', color: 'y', cat: 'staff', status: 'In progress',
+      text: 'Reads scanned ITR books (PDF) into a one-by-one check screen; once accepted, creates and fills the ITR Control rows.' },
+    { name: 'Mandatory ITR Builder', icon: 'wrench', color: 'k', cat: 'staff', status: 'In progress',
+      text: 'From the P&IDs and the ITR matrix, lists the mandatory electrical, instrumentation, mechanical and piping ITRs as blank ITR Control rows.' },
+    { name: 'HEIC Converter', icon: 'image', color: 'k', cat: 'all', status: 'Planned',
+      text: 'iPhone HEIC photos to JPG, on any device.' },
+    { name: 'Deficiency Photo Names', icon: 'tag', color: 'g', cat: 'all', status: 'Planned',
+      text: 'Rename deficiency photos to DEF_WBS_ITEM_BEFORE / AFTER.' },
+    { name: 'ISO 2859 Sampling', href: 'iso-2859/', icon: 'table', color: 'y', cat: 'ref', ready: true,
+      text: 'AQL sampling plan: sample size, Ac and Re by lot size, inspection level and regime.' }
+  ];
+
+  const st = { cat: '', q: '' };
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const inGroup = (t, g) => g === 'all' || t.groups.includes(g);
+  const catLabel = (id) => (CATS.find(c => c.id === id) || {}).label || '';
+
+  const card = (t) => `
+      <article class="card ${t.ready ? '' : 'soon'}">
+        <div class="top"><div class="ico ${t.color}">${svg(t.icon)}</div>
+          <div class="meta"><span class="tag">${esc(catLabel(t.cat))}</span><span class="state ${t.ready ? 'on' : ''}"><i></i>${t.ready ? 'Online' : 'Offline'}</span></div></div>
+        <h3>${esc(t.name)}</h3><p>${esc(t.text)}</p>
+        ${t.ready ? `<a class="act" href="${t.href}">Open ${svg('arrow')}</a>` : `<span class="act">${esc(t.status)}</span>`}
+      </article>`;
 
   function render() {
-    document.getElementById('nav').innerHTML = GROUPS.map(g => `<button data-group="${g.id}" title="${esc(g.label)}" class="${st.group === g.id ? 'on' : ''}">${svg(g.icon)}<span class="lbl">${esc(g.label)}</span><span class="count">${TOOLS.filter(t => inGroup(t, g.id)).length}</span></button>`).join('');
-    document.getElementById('chips').innerHTML = FILTERS.map(f => `<button data-filter="${f.id}" class="${st.filter === f.id ? 'on' : ''}">${esc(f.label)}</button>`).join('');
+    // rail and chips filter the same way and stay in sync
+    document.getElementById('railCats').innerHTML = [{ id: '', label: 'All tools', icon: 'grid' }, ...CATS]
+      .map(c => `<button class="r-item ${st.cat === c.id ? 'active' : ''}" data-cat="${c.id}" title="${esc(c.label)}">${svg(c.icon)}<span class="r-lbl">${esc(c.label)}</span><span class="r-count">${TOOLS.filter(t => !c.id || t.cat === c.id).length}</span></button>`).join('');
+    document.getElementById('chips').innerHTML = [{ id: '', label: 'All' }, ...CATS]
+      .map(c => `<button data-cat="${c.id}" class="${st.cat === c.id ? 'on' : ''}">${esc(c.label)}</button>`).join('');
     const q = st.q.trim().toLowerCase();
-    const list = TOOLS.filter(t => inGroup(t, st.group) && (st.filter === 'all' || (st.filter === 'ready') === !!t.ready) &&
-      (!q || `${t.name} ${t.text} ${t.tag}`.toLowerCase().includes(q)))
-      .sort((a, b) => (b.ready ? 1 : 0) - (a.ready ? 1 : 0)); // ready first, catalogue order kept
-    document.getElementById('grid').innerHTML = list.length ? list.map(t => `
-      <article class="card ${t.ready ? '' : 'soon'}">
-        <div class="top"><div class="ico ${t.color}">${svg(t.icon)}</div><span class="tag">${esc(t.tag)}</span></div>
-        <h3>${esc(t.name)}</h3><p>${esc(t.text)}</p>
-        ${t.ready ? `<a class="act" href="${t.href}"${t.external ? ' target="_blank" rel="noopener"' : ''}>${t.locked ? `${svg('lock')} Open, ${t.external ? 'GMIN login' : 'password'}` : 'Open'} ${svg('arrow')}</a>` : `<span class="act">${esc(t.status)}</span>`}
-      </article>`).join('') : '<div class="empty">No tool matches.</div>';
+    const blocks = CATS.filter(c => !st.cat || st.cat === c.id).map(c => {
+      const list = TOOLS.filter(t => t.cat === c.id && (!q || `${t.name} ${t.text} ${c.label}`.toLowerCase().includes(q)))
+        .sort((a, b) => (b.ready ? 1 : 0) - (a.ready ? 1 : 0)); // online first, catalogue order kept
+      return list.length ? `<section class="sec" aria-label="${esc(c.label)}"><div class="grid">${list.map(card).join('')}</div></section>` : '';
+    }).join('');
+    document.getElementById('list').innerHTML = blocks || '<div class="empty">No tool matches.</div>';
   }
 
   // greeting with the name picked in the tools (same browser storage)
   let name = ''; try { name = localStorage.getItem('fr_user') || ''; } catch (e) { name = ''; }
   const h = new Date().getHours(), part = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
   document.getElementById('hello').textContent = name ? `${part}, ${name.split(' ')[0]}` : part;
-  const initials = name ? name.split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase() : 'QA';
-  document.getElementById('who').innerHTML = `<div class="avatar" title="${esc(name)}">${esc(initials)}</div><div class="lbl"><b>${esc(name || 'Not signed in')}</b><small>${name ? 'QA/QC team' : 'Pick your name in a tool'}</small></div>`;
 
   document.addEventListener('click', (e) => {
-    const g = e.target.closest('[data-group]'), f = e.target.closest('[data-filter]');
-    if (g) { st.group = g.dataset.group; document.body.classList.remove('menu'); render(); }
-    if (f) { st.filter = f.dataset.filter; render(); }
+    const c = e.target.closest('[data-cat]');
+    if (c) { st.cat = c.dataset.cat; document.body.classList.remove('menu'); render(); }
   });
   document.getElementById('q').addEventListener('input', (e) => { st.q = e.target.value; render(); });
-  // desktop: icon-only menu, remembered on this device
-  const setMini = (on) => { document.body.classList.toggle('mini', on); try { localStorage.setItem('hub_menu', on ? 'mini' : 'full'); } catch (e) { /* storage blocked */ } };
-  try { if (localStorage.getItem('hub_menu') === 'mini') document.body.classList.add('mini'); } catch (e) { /* storage blocked */ }
-  document.getElementById('collapseBtn').addEventListener('click', () => setMini(!document.body.classList.contains('mini')));
   document.getElementById('menuBtn').addEventListener('click', () => document.body.classList.toggle('menu'));
   document.getElementById('scrim').addEventListener('click', () => document.body.classList.remove('menu'));
   render();
