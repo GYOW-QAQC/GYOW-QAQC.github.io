@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HEIC Converter · QAQC Hub</title>
+<meta name="description" content="Convert HEIC photos to JPG on this device. Nothing is uploaded.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#00485a">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/maskable-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<!--
+  Public page (GitHub Pages). Photos are decoded and converted in this browser
+  (libheif in WebAssembly, lib/). Nothing is uploaded and nothing is stored.
+-->
+<style>
+  :root {
+    --teal-900: #003d54; --teal-800: #00485a; --teal-700: #005471; --teal-600: #0a6a8c; --teal-100: #e3eff3; --teal-50: #f1f7f9;
+    --gold: #C3942C; --gold-100: #f8f0dc; --red: #D54C2C; --red-100: #fbe9e4; --ok: #2e9e5b; --ok-100: #e2f3e9;
+    --ink: #1d2b33; --muted: #6a7b84; --line: #d9e2e6; --bg: #eef3f5; --card: #ffffff;
+    --shadow: 0 8px 24px rgba(0, 55, 75, .09);
+    --head: 'Montserrat', "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI", Roboto, system-ui, -apple-system, Arial, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  h1, h2, .btn, .chip { font-family: var(--head); }
+
+  .bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; padding: 10px 22px;
+    background: var(--teal-800); color: #fff; box-shadow: 0 2px 10px rgba(0, 40, 55, .18); }
+  .bar a.home { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-family: var(--head); font-weight: 800; font-size: 13px;
+    padding: 4px 10px 4px 4px; border-radius: 10px; }
+  .bar a.home:hover { background: rgba(255, 255, 255, .08); }
+  .bar a.home img { width: 32px; height: 32px; }
+  .bar .sep { width: 1px; height: 26px; background: rgba(255, 255, 255, .25); }
+  .bar h1 { margin: 0; font-size: 17px; font-weight: 700; }
+  @media (min-width: 901px) { .bar a.home, .bar .sep { display: none; } }
+  .bar .note { margin-left: auto; font-size: 12px; color: rgba(255, 255, 255, .72); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+  .bar .note svg { width: 15px; height: 15px; }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 24px 48px; display: flex; flex-direction: column; gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 18px 20px; }
+  .card h2 { margin: 0 0 12px; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--teal-700);
+    display: flex; align-items: center; gap: 10px; }
+  .card h2 .n { width: 24px; height: 24px; border-radius: 8px; background: var(--teal-100); color: var(--teal-700); display: grid; place-items: center; font-size: 12px; }
+  .card h2 .cnt { margin-left: auto; font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--muted); font-weight: 600; }
+
+  .drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 26px 16px; text-align: center;
+    border: 2px dashed #b9cfd8; border-radius: 14px; background: var(--teal-50); transition: background .15s, border-color .15s; }
+  .drop.over { background: var(--teal-100); border-color: var(--teal-600); }
+  .drop p { margin: 0; color: var(--muted); font-size: 13.5px; }
+  .drop .dt { display: inline; }
+  @media (pointer: coarse) { .drop .dt { display: none; } }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 10px; cursor: pointer;
+    font-weight: 700; font-size: 14px; border: 1px solid #b9cfd8; background: #fff; color: var(--teal-700); text-decoration: none;
+    transition: background .15s, color .15s, border-color .15s; min-height: 44px; }
+  .btn:hover { background: var(--teal-700); border-color: var(--teal-700); color: #fff; }
+  .btn.primary { background: var(--teal-700); border-color: var(--teal-700); color: #fff; }
+  .btn.primary:hover { background: var(--teal-900); border-color: var(--teal-900); }
+  .btn.ghost { border-color: transparent; color: var(--muted); }
+  .btn.ghost:hover { background: #f1f4f6; color: var(--ink); border-color: transparent; }
+  .btn:disabled { opacity: .45; cursor: default; pointer-events: none; }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+  .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .actions .sp { flex: 1; }
+  .msg { font-size: 13.5px; padding: 9px 12px; border-radius: 10px; margin-bottom: 14px; display: none; }
+  .msg.show { display: block; }
+  .msg.ok { background: var(--ok-100); color: #1f6b3e; }
+  .msg.warn { background: var(--gold-100); color: #7a5a12; }
+  .msg.err { background: var(--red-100); color: #9a3119; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+  .tile { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+  .tile .th { position: relative; aspect-ratio: 4 / 3; background: #e6edf0; display: grid; place-items: center; color: var(--muted); }
+  .tile .th img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tile .th svg { width: 30px; height: 30px; opacity: .5; }
+  .tile .bd { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .tile .nm { font-size: 13px; font-weight: 600; word-break: break-all; line-height: 1.3; }
+  .tile .sz { font-size: 12px; color: var(--muted); }
+  .tile .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
+  .chip { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+  .chip.wait { background: #eef3f5; color: var(--muted); }
+  .chip.busy { background: var(--teal-100); color: var(--teal-700); }
+  .chip.done { background: var(--ok-100); color: #1f6b3e; }
+  .chip.err { background: var(--red-100); color: #9a3119; }
+  .chip.skip { background: var(--gold-100); color: #7a5a12; }
+  .tile .dl { border: 1px solid #b9cfd8; background: #fff; color: var(--teal-700); border-radius: 8px; padding: 5px 8px; cursor: pointer; display: inline-flex; }
+  .tile .dl:hover { background: var(--teal-700); color: #fff; border-color: var(--teal-700); }
+  .tile .dl svg { width: 16px; height: 16px; }
+  .tile .er { font-size: 12px; color: #9a3119; }
+  .spin { width: 26px; height: 26px; border: 3px solid var(--teal-100); border-top-color: var(--teal-600); border-radius: 50%; animation: sp 0.9s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  .empty { padding: 26px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; font-size: 14px; }
+
+  .help { font-size: 13.5px; color: var(--muted); }
+  .help h3 { font-family: var(--head); font-size: 13px; color: var(--ink); margin: 0 0 6px; }
+  .help ul { margin: 0; padding-left: 18px; }
+  .help li { margin: 3px 0; }
+  .help a { color: var(--teal-700); }
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+
+  @media (max-width: 900px) {
+    .bar { padding: 8px 14px; }
+    .bar .note { display: none; }
+    .wrap { padding: 16px 14px 36px; gap: 14px; }
+    .card { padding: 16px; }
+    .cols { grid-template-columns: 1fr; gap: 12px; }
+  }
+  @media (max-width: 560px) {
+    .bar { gap: 10px; }
+    .bar a.home { font-size: 0; gap: 0; padding: 2px; }
+    .bar h1 { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .actions .btn { flex: 1 1 100%; }
+    .actions .sp { display: none; }
+  }
+</style>
+</head>
+<body>
+<script src="/hub-rail.js" data-cat="all"></script>
+<div class="bar">
+  <a class="home" href="/" title="Back to the QAQC Hub"><img src="/img/logo-320.webp" alt="" width="32" height="32">QAQC Hub</a>
+  <span class="sep"></span>
+  <h1>HEIC Converter</h1>
+  <span class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Photos stay on this device</span>
+</div>
+
+<div class="wrap">
+  <section class="card">
+    <h2><span class="n">1</span>HEIC photos</h2>
+    <div class="drop" id="drop">
+      <button class="btn primary" id="pick" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Choose HEIC photos</button>
+      <p><span class="dt">or drop them here. </span>Converted to JPG on this device. Nothing is uploaded.</p>
+      <input type="file" id="file" accept=".heic,.heif,image/heic,image/heif" multiple hidden>
+    </div>
+  </section>
+
+  <section class="card" id="resCard">
+    <h2><span class="n">2</span>JPG photos <span class="cnt" id="cnt"></span></h2>
+    <div class="actions" id="actions">
+      <button class="btn primary" id="share" type="button" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Save or share</button>
+      <button class="btn" id="zip" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Download all (ZIP)</button>
+      <button class="btn" id="folder" type="button" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Save to folder</button>
+      <span class="sp"></span>
+      <button class="btn ghost" id="clear" type="button">Clear</button>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty">No photos yet. Converted photos show up here.</div>
+  </section>
+
+  <section class="card help">
+    <div class="cols">
+      <div><h3>iPhone and iPad</h3><ul>
+        <li>Choose the photos from Files, Photos or an e-mail attachment.</li>
+        <li><b>Save or share</b> opens the share sheet: <b>Save Images</b> puts them in Photos, <b>Save to Files</b> keeps the file names.</li>
+      </ul></div>
+      <div><h3>Android</h3><ul>
+        <li><b>Save or share</b> sends the JPGs to any app (Drive, Teams, Gallery).</li>
+        <li><b>Download all (ZIP)</b> saves one ZIP in Downloads. Open it in Files to extract.</li>
+      </ul></div>
+      <div><h3>Computer</h3><ul>
+        <li><b>Save to folder</b> (Edge or Chrome) writes the JPGs straight into a folder you pick. Existing files are never overwritten.</li>
+        <li>Quality: JPG 90. Date and GPS (EXIF) are not carried over.</li>
+      </ul></div>
+    </div>
+    <p style="margin:14px 0 0;font-size:12px">Works offline once opened with signal. HEIC decoding by <a href="lib/README.txt" target="_blank" rel="noopener">libheif (LGPL-3.0)</a>.</p>
+  </section>
+</div>
+
+<script src="photo-kit.js" data-sw="sw.js"></script>
+<script>
+(function () {
+  'use strict';
+  const K = window.PhotoKit;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const IMG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>';
+  const DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>';
+
+  let items = [];   // { id, file, out: name, state: wait|busy|done|err|skip, jpeg, thumbUrl, error }
+  let uid = 0;
+
+  function jpgName(name) {
+    const base = name.replace(/\.[^.]+$/, '');
+    let n = base + '.jpg', k = 2;
+    const taken = new Set(items.map((i) => i.out));
+    while (taken.has(n)) n = base + '_' + (k++) + '.jpg';
+    return n;
+  }
+  function ready() { return items.filter((i) => i.state === 'done'); }
+  function entries() { return ready().map((i) => ({ name: i.out, blob: i.jpeg })); }
+  function say(text, kind) { const m = $('msg'); m.textContent = text || ''; m.className = 'msg' + (text ? ' show ' + (kind || 'ok') : ''); }
+
+  function render() {
+    const g = $('grid');
+    g.innerHTML = items.map((i) => {
+      const chip = { wait: ['wait', 'Waiting'], busy: ['busy', 'Converting'], done: ['done', 'JPG ready'], err: ['err', 'Error'], skip: ['skip', 'Not HEIC'] }[i.state];
+      const th = i.thumbUrl ? `<img src="${i.thumbUrl}" alt="">` : (i.state === 'busy' ? '<div class="spin"></div>' : IMG);
+      const sz = i.state === 'done' ? `${K.fmtSize(i.file.size)} HEIC, ${K.fmtSize(i.jpeg.size)} JPG` : K.fmtSize(i.file.size);
+      return `<div class="tile"><div class="th">${th}</div><div class="bd">
+        <div class="nm">${esc(i.state === 'done' ? i.out : i.file.name)}</div>
+        <div class="sz">${sz}</div>${i.error ? `<div class="er">${esc(i.error)}</div>` : ''}
+        <div class="row"><span class="chip ${chip[0]}">${chip[1]}</span>${i.state === 'done' ? `<button class="dl" data-id="${i.id}" title="Download ${esc(i.out)}">${DL}</button>` : ''}</div>
+      </div></div>`;
+    }).join('');
+    $('empty').hidden = items.length > 0;
+    $('actions').hidden = items.length === 0;
+    const r = ready().length, busy = items.filter((i) => i.state === 'wait' || i.state === 'busy').length;
+    $('cnt').textContent = items.length ? `${r} of ${items.length} ready` + (busy ? `, ${busy} converting` : '') : '';
+    $('zip').disabled = $('folder').disabled = $('share').disabled = r === 0 || busy > 0;
+    $('share').hidden = !(K.isTouch && r > 0 && K.canShare(entries().slice(0, 1)));
+    $('folder').hidden = !K.canPickFolder || K.isTouch;
+  }
+
+  async function add(files) {
+    say('');
+    const list = Array.from(files || []);
+    for (const f of list) {
+      const it = { id: ++uid, file: f, out: '', state: 'wait' };
+      items.push(it);
+      if (!(await K.isHeic(f))) { it.state = 'skip'; it.error = 'Only HEIC or HEIF photos are converted.'; continue; }
+      it.out = jpgName(f.name);
+    }
+    render();
+    for (const it of items.filter((i) => i.state === 'wait')) {
+      if (it.state !== 'wait' || items.indexOf(it) < 0) continue;   // taken by another batch, or cleared
+      it.state = 'busy'; render();
+      try {
+        const r = await K.heicToJpeg(it.file, 0.9);
+        it.jpeg = r.blob;
+        it.thumbUrl = URL.createObjectURL(r.thumb || r.blob);
+        it.state = 'done';
+      } catch (e) {
+        it.state = 'err'; it.error = (e && e.message) || 'Could not convert.';
+      }
+      render();
+    }
+  }
+
+  $('pick').onclick = () => $('file').click();
+  $('file').onchange = (e) => { add(e.target.files); e.target.value = ''; };
+  const drop = $('drop');
+  ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', (e) => add(e.dataTransfer.files));
+  document.addEventListener('dragover', (e) => e.preventDefault());
+  document.addEventListener('drop', (e) => e.preventDefault());
+
+  $('grid').onclick = (e) => {
+    const b = e.target.closest('.dl'); if (!b) return;
+    const it = items.find((i) => i.id === +b.dataset.id); if (it) K.download(it.jpeg, it.out);
+  };
+  $('zip').onclick = async () => {
+    const en = entries(); if (!en.length) return;
+    say('Building the ZIP...', 'warn');
+    const z = await K.makeZip(en);
+    K.download(z, 'HEIC_to_JPG_' + K.stamp() + '.zip');
+    say(`ZIP with ${en.length} JPG photo(s) downloaded.`);
+  };
+  $('folder').onclick = async () => {
+    try {
+      const r = await K.saveToFolder(entries());
+      let t = `Saved ${r.saved.length} JPG photo(s) in "${r.folder}".`;
+      if (r.skipped.length) t += ` ${r.skipped.length} not saved because a file with the same name already exists: ${r.skipped.join(', ')}.`;
+      if (r.failed.length) t += ` ${r.failed.length} could not be written: ${r.failed.join(', ')}.`;
+      say(t, r.skipped.length || r.failed.length ? 'warn' : 'ok');
+    } catch (e) { if (e && e.name !== 'AbortError') say('Could not save to the folder: ' + e.message, 'err'); }
+  };
+  $('share').onclick = async () => {
+    try { await K.share(entries()); }
+    catch (e) { if (e && e.name !== 'AbortError') say('Sharing did not work here. Use Download all (ZIP).', 'warn'); }
+  };
+  $('clear').onclick = () => {
+    items.forEach((i) => i.thumbUrl && URL.revokeObjectURL(i.thumbUrl));
+    items = []; say(''); render();
+  };
+  render();
+})();
+</script>
+</body>
+</html>
