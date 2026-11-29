@@ -195,7 +195,7 @@
   const I = {
     report: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="m9 13 2 2 4-4"/>',
     table: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/>',
-    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>',
     image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
     tag: '<path d="M20 12 12 20l-8-8V4h8z"/><circle cx="8" cy="8" r="1.5"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
@@ -221,8 +221,8 @@
   const TOOLS = [
     { name: 'Field Reports', href: 'field-reports/', icon: 'report', color: 'g', cat: 'staff', ready: true,
       text: 'Inspection reports from pre-report to issue: office, field tablet, close-out.' },
-    { name: 'Walkdown Email Builder', icon: 'mail', color: 'r', cat: 'staff', status: 'In progress',
-      text: 'Walkdown emails and invites per WBS, read live from the Handover Master Control.' },
+    { name: 'Walkdown Invite Builder', href: 'walkdown/', icon: 'calendar', color: 'r', cat: 'staff', ready: true,
+      text: 'Walkdown Outlook event per WBS: title, location, attendees and description, opened unsent for review.' },
     { name: 'ITR Processing Tool', icon: 'cog', color: 'y', cat: 'staff', status: 'In progress',
       text: 'Reads scanned ITR books (PDF) into a one-by-one check screen; once accepted, creates and fills the ITR Control rows.' },
     { name: 'Mandatory ITR Builder', icon: 'wrench', color: 'k', cat: 'staff', status: 'In progress',
