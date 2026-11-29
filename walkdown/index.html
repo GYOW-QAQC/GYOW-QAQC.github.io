@@ -38,6 +38,8 @@
   .bar a.home img { width: 32px; height: 32px; }
   .bar .sep { width: 1px; height: 26px; background: rgba(255, 255, 255, .25); }
   .bar h1 { margin: 0; font-size: 17px; font-weight: 700; }
+  /* desktop: the hub rail (hub-rail.js) already carries the logo and the way back */
+  @media (min-width: 901px) { .bar a.home, .bar .sep { display: none; } }
   .bar .data { margin-left: auto; font-size: 12px; color: rgba(255, 255, 255, .7); white-space: nowrap; }
 
   .wrap { max-width: 1440px; margin: 0 auto; padding: 22px 24px 48px; display: grid;
@@ -153,6 +155,7 @@
 </style>
 </head>
 <body>
+<script src="/hub-rail.js" data-cat="staff"></script>
 <div class="bar">
   <a class="home" href="/" title="Back to the QAQC Hub"><img src="/img/logo-320.webp" alt="" width="32" height="32">QAQC Hub</a>
   <span class="sep"></span>
