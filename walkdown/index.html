@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Walkdown Invite Builder</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#00485a">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/maskable-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<!--
+  Public page (GitHub Pages). It carries NO e-mail address and NO schedule date.
+  walkdown-data.js holds only WBS, area name, eligibility, End User name (reference) and subsystems.
+  E-mail addresses are typed by the user and stay in this browser (localStorage), never in the repo.
+-->
+<style>
+  :root {
+    --teal-900: #003d54; --teal-800: #00485a; --teal-700: #005471; --teal-600: #0a6a8c; --teal-100: #e3eff3; --teal-50: #f1f7f9;
+    --gold: #C3942C; --gold-100: #f8f0dc; --red: #D54C2C; --red-100: #fbe9e4;
+    --ink: #1d2b33; --muted: #6a7b84; --line: #d9e2e6; --bg: #eef3f5; --card: #ffffff;
+    --shadow: 0 8px 24px rgba(0, 55, 75, .09);
+    --head: 'Montserrat', "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI", Roboto, system-ui, -apple-system, Arial, sans-serif; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  h1, h2, .btn, .chipbtn { font-family: var(--head); }
+
+  /* ---------- top bar ---------- */
+  .bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; padding: 10px 22px;
+    background: var(--teal-800); color: #fff; box-shadow: 0 2px 10px rgba(0, 40, 55, .18); }
+  .bar a.home { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-family: var(--head); font-weight: 800; font-size: 13px;
+    padding: 4px 10px 4px 4px; border-radius: 10px; }
+  .bar a.home:hover { background: rgba(255, 255, 255, .08); }
+  .bar a.home img { width: 32px; height: 32px; }
+  .bar .sep { width: 1px; height: 26px; background: rgba(255, 255, 255, .25); }
+  .bar h1 { margin: 0; font-size: 17px; font-weight: 700; }
+  .bar .data { margin-left: auto; font-size: 12px; color: rgba(255, 255, 255, .7); white-space: nowrap; }
+
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 22px 24px 48px; display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 20px; align-items: start; }
+  .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .out { position: sticky; top: 74px; scroll-margin-top: 66px; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 18px 20px; }
+  .card h2 { margin: 0 0 12px; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--teal-700);
+    display: flex; align-items: center; gap: 10px; }
+  .card h2 .n { width: 24px; height: 24px; border-radius: 8px; background: var(--teal-100); color: var(--teal-700); display: grid; place-items: center; font-size: 12px; }
+  h3 { margin: 16px 0 6px; font-size: 13.5px; font-weight: 700; color: var(--ink); }
+  h3 small { font-weight: 500; color: var(--muted); }
+
+  label.lb { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 12px 0 5px; }
+  label.lb:first-child { margin-top: 0; }
+  input[type=text], input[type=email], input[type=date], input[type=time], input[type=number], input[type=search], select, textarea {
+    width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: #fff; outline: none; font-size: 14px; }
+  input:focus, select:focus, textarea:focus { border-color: var(--teal-600); box-shadow: 0 0 0 3px var(--teal-100); }
+  textarea { resize: vertical; min-height: 56px; line-height: 1.45; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; min-width: 0; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 5px; line-height: 1.45; }
+  .ref { margin-top: 8px; padding: 8px 11px; border-radius: 10px; background: var(--teal-50); border: 1px solid var(--teal-100); font-size: 13px; }
+  .ref b { color: var(--teal-700); }
+  .auto { margin-left: auto; border: 0; background: none; color: var(--teal-600); font-size: 12px; font-weight: 700; cursor: pointer; padding: 0; display: none; }
+  .auto.show { display: inline; }
+
+  .chk { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; margin: 6px 0; }
+  .chk input { width: 17px; height: 17px; accent-color: var(--teal-700); flex: none; }
+  .checks { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+
+  .chipbtn { border: 1px solid var(--line); background: #fff; padding: 5px 12px; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 12.5px; }
+  .chipbtn:hover { border-color: var(--teal-600); color: var(--teal-700); }
+  .minibtns { display: flex; gap: 8px; margin: 2px 0 8px; flex-wrap: wrap; }
+
+  .subs { border: 1px solid var(--line); border-radius: 10px; max-height: 260px; overflow-y: auto; }
+  .subs label { display: flex; align-items: center; gap: 9px; padding: 7px 11px; border-bottom: 1px solid #edf1f3; cursor: pointer; font-size: 13.5px; }
+  .subs label:last-child { border-bottom: 0; }
+  .subs label:hover { background: var(--teal-50); }
+  .subs input { width: 17px; height: 17px; accent-color: var(--teal-700); flex: none; }
+  .subs .id { color: var(--muted); font-size: 12px; }
+  .pill { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+  .pill.m { background: var(--red-100); color: #a8361b; }
+  .pill.i { margin-left: auto; background: #eef3f5; color: var(--muted); }
+  .empty { padding: 12px; color: var(--muted); font-size: 13px; }
+
+  /* contacts kept on this device */
+  .group { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
+  .group.off { background: #f7f9fa; }
+  .group.off .clist, .group.off .add { display: none; }
+  .ghead { display: flex; align-items: center; gap: 8px; }
+  .ghead .chk { margin: 0; font-weight: 700; }
+  .ghead .tagq { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .clist { margin-top: 6px; }
+  .c { display: flex; align-items: center; gap: 9px; padding: 5px 2px; font-size: 13.5px; border-bottom: 1px dashed #edf1f3; }
+  .c:last-child { border-bottom: 0; }
+  .c input { width: 16px; height: 16px; accent-color: var(--teal-700); flex: none; }
+  .c .nm { font-weight: 600; }
+  .c .em { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .c .x { margin-left: auto; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 17px; line-height: 1; padding: 2px 6px; border-radius: 6px; }
+  .c .x:hover { background: var(--red-100); color: var(--red); }
+  .nobody { font-size: 12.5px; color: var(--muted); padding: 4px 2px; }
+  .add { display: flex; gap: 6px; margin-top: 8px; }
+  .add input { padding: 7px 9px; font-size: 13px; }
+  .add input.nm { flex: 1 1 40%; } .add input.em { flex: 1 1 60%; }
+  .add button { flex: none; border: 1px solid #b9cfd8; background: #fff; color: var(--teal-700); border-radius: 9px; padding: 0 12px; font-weight: 700; cursor: pointer; font-family: var(--head); font-size: 12.5px; }
+  .add button:hover { background: var(--teal-700); color: #fff; border-color: var(--teal-700); }
+  .add input.bad { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-100); }
+
+  /* ---------- output ---------- */
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px 16px; border-radius: 12px; cursor: pointer;
+    font-weight: 700; font-size: 15px; border: 1px solid var(--teal-700); background: var(--teal-700); color: #fff; }
+  .btn:hover { background: var(--teal-900); }
+  .btn:disabled { background: #c9d6db; border-color: #c9d6db; color: #fff; cursor: not-allowed; }
+  .btn svg { width: 19px; height: 19px; }
+  .safe { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .safe b { color: var(--ink); }
+  .why { margin-top: 8px; font-size: 12.5px; color: #a8361b; font-weight: 600; }
+
+  .f { border-top: 1px solid #edf1f3; padding: 10px 0; }
+  .f:first-of-type { border-top: 0; }
+  .fh { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+  .fh .k { font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-family: var(--head); }
+  .fh .cnt { font-size: 11px; color: var(--muted); }
+  .copy { margin-left: auto; border: 1px solid #b9cfd8; background: #fff; color: var(--teal-700); border-radius: 8px; padding: 3px 11px; font-size: 12px;
+    font-weight: 700; cursor: pointer; font-family: var(--head); }
+  .copy:hover { background: var(--teal-700); color: #fff; border-color: var(--teal-700); }
+  .copy.ok { background: #e6f4ec; border-color: #2e9e5b; color: #2e9e5b; }
+  .fv { font-size: 14px; word-break: break-word; }
+  .fv.none { color: var(--muted); font-style: italic; }
+  .ppl { display: flex; flex-wrap: wrap; gap: 5px; }
+  .ppl span { background: var(--teal-50); border: 1px solid var(--teal-100); border-radius: 999px; padding: 1px 10px; font-size: 13px; }
+  pre.body { margin: 4px 0 0; white-space: pre-wrap; font: 14px/1.55 "Segoe UI", Roboto, system-ui, sans-serif; background: #fbfcfd;
+    border: 1px solid #edf1f3; border-radius: 10px; padding: 12px 14px; max-height: 46vh; overflow-y: auto; }
+
+  .steps { margin: 0; padding-left: 20px; font-size: 13px; color: var(--ink); }
+  .steps li { margin: 3px 0; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+  footer { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); }
+
+  .jump { display: none; }
+  @media (max-width: 1100px) {
+    .jump { display: flex; align-items: center; gap: 6px; position: fixed; right: 16px; bottom: 16px; z-index: 30; padding: 11px 16px; border-radius: 999px;
+      border: 0; background: var(--teal-700); color: #fff; font: 700 14px var(--head); box-shadow: 0 6px 18px rgba(0, 55, 75, .3); cursor: pointer; }
+    .jump.hide { display: none; }
+    .wrap { grid-template-columns: 1fr; padding: 16px 14px 40px; }
+    .out { position: static; }
+    .bar { padding: 8px 14px; }
+    .bar .data { display: none; }
+  }
+  @media (max-width: 560px) { .row { flex-wrap: wrap; } .row > * { flex: 1 1 100%; } .add { flex-wrap: wrap; } .add input.nm, .add input.em { flex: 1 1 100%; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="home" href="/" title="Back to the QAQC Hub"><img src="/img/logo-320.webp" alt="" width="32" height="32">QAQC Hub</a>
+  <span class="sep"></span>
+  <h1>Walkdown Invite Builder</h1>
+  <span class="data" id="dataDate"></span>
+</div>
+
+<div class="wrap">
+  <!-- ================= FORM ================= -->
+  <div class="col">
+    <section class="card">
+      <h2><span class="n">1</span>Area</h2>
+      <label class="lb" for="wbsFilter">Find the WBS</label>
+      <input type="search" id="wbsFilter" placeholder="WBS number or area name">
+      <label class="lb" for="wbsSelect">WBS (Eligible for Handover = Yes or ?)</label>
+      <select id="wbsSelect"></select>
+      <div class="ref" id="euRef"></div>
+      <label class="lb" for="areaText">Area name in the text <button class="auto" data-auto="areaText">Reset</button></label>
+      <input type="text" id="areaText">
+      <div class="hint">Used as "the {area}" in the text. Fix capitalisation here if needed (e.g. Camp Dorms).</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">2</span>Scope</h2>
+      <div id="subsWrap">
+        <div class="minibtns">
+          <button class="chipbtn" id="selAll">All</button>
+          <button class="chipbtn" id="selNone">None</button>
+          <button class="chipbtn" id="selMand">Mandatory only</button>
+        </div>
+        <div class="subs" id="subs"></div>
+      </div>
+      <label class="lb" for="scope">Scope paragraph (only appears if filled in) <button class="auto" data-auto="scope">Reset</button></label>
+      <textarea id="scope" placeholder="Leave empty to skip the scope paragraph"></textarea>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">3</span>Schedule</h2>
+      <div class="row">
+        <div><label class="lb" for="mDate">Date</label><input type="date" id="mDate"></div>
+        <div><label class="lb" for="mStart">Start</label><input type="time" id="mStart" value="09:00"></div>
+        <div><label class="lb" for="mDur">Duration (min)</label><input type="number" id="mDur" value="60" min="15" step="15"></div>
+      </div>
+      <label class="lb" for="sched">Schedule sentence <button class="auto" data-auto="sched">Reset</button></label>
+      <textarea id="sched" rows="2"></textarea>
+      <label class="chk"><input type="checkbox" id="reassess">Add "subject to confirmation, reassessed daily based on the progress of the works"</label>
+      <label class="lb" for="notes">Schedule notes (optional paragraph)</label>
+      <textarea id="notes" placeholder="E.g. split into stages, areas still in progress"></textarea>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">4</span>Attendees</h2>
+      <div class="hint">E-mail addresses are typed once and kept <b>only in this browser</b>. Nothing is saved on the website. Add people as you use the tool; each list fills up over time.</div>
+
+      <h3>End User <small>Required, for this WBS</small></h3>
+      <div class="group" id="g-eu"></div>
+      <label class="chk"><input type="checkbox" id="mentionEu" checked>Mention the End User in the text (@Name / @Name)</label>
+
+      <h3>Disciplines <small>Optional; the checked ones are named in the text</small></h3>
+      <div id="discGroups"></div>
+
+      <h3>Other roles <small>Optional; not named in the text</small></h3>
+      <div id="roleGroups"></div>
+
+      <h3>Every walkdown</h3>
+      <div class="group" id="g-req"></div>
+      <div class="group" id="g-opt"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">5</span>Text</h2>
+      <label class="lb" for="greeting">Greeting</label>
+      <select id="greeting"><option>Good morning</option><option>Good afternoon</option><option>Hello all</option></select>
+      <label class="chk"><input type="checkbox" id="markup">Mention the attached mark-up</label>
+      <label class="chk"><input type="checkbox" id="priority">Priority and punctuality line</label>
+      <div class="row">
+        <div><label class="lb" for="sigName">Your name (signature)</label><input type="text" id="sigName" autocomplete="name"></div>
+        <div><label class="lb" for="sigTitle">Your position</label><input type="text" id="sigTitle"></div>
+      </div>
+      <div class="hint">Signature is kept in this browser.</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">6</span>Contacts on this device</h2>
+      <div class="hint" style="margin:0 0 10px">Move your contact lists to another device: export here, import there. Keep the file in the OKO-QAQC SharePoint, never in a public place.</div>
+      <div class="tools">
+        <button class="chipbtn" id="exportBook">Export contacts</button>
+        <button class="chipbtn" id="importBook">Import contacts</button>
+        <button class="chipbtn" id="clearBook">Clear all contacts</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= OUTPUT ================= -->
+  <div class="col out">
+    <section class="card">
+      <button class="btn" id="openOutlook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Open new event in Outlook</button>
+      <div class="why" id="why"></div>
+      <p class="safe">Opens a <b>new, unsent event</b> in Outlook on the web, under your own login. <b>Nothing is sent</b> until you review it and click Send yourself.</p>
+      <ol class="steps">
+        <li>Check that Required has the people below; if not, use <b>Copy</b> and paste.</li>
+        <li>Paste the <b>Optional</b> list into the Optional field (Outlook links cannot fill it).</li>
+        <li>Turn the @names into real mentions if you want them notified, and keep Teams off.</li>
+        <li>Review, then <b>Send</b>.</li>
+      </ol>
+    </section>
+
+    <section class="card" id="preview">
+      <div class="f"><div class="fh"><span class="k">Title</span><button class="copy" data-copy="title">Copy</button></div><div class="fv" id="oTitle"></div></div>
+      <div class="f"><div class="fh"><span class="k">Required</span><span class="cnt" id="cReq"></span><button class="copy" data-copy="req">Copy</button></div><div class="fv" id="oReq"></div></div>
+      <div class="f"><div class="fh"><span class="k">Optional</span><span class="cnt" id="cOpt"></span><button class="copy" data-copy="opt">Copy</button></div><div class="fv" id="oOpt"></div></div>
+      <div class="f"><div class="fh"><span class="k">When</span></div><div class="fv" id="oWhen"></div></div>
+      <div class="f"><div class="fh"><span class="k">Location</span><button class="copy" data-copy="loc">Copy</button></div><div class="fv" id="oLoc"></div></div>
+      <div class="f"><div class="fh"><span class="k">Description</span><button class="copy" data-copy="body">Copy</button></div><pre class="body" id="oBody"></pre></div>
+      <label class="lb" for="title" style="margin-top:14px">Edit title <button class="auto" data-auto="title">Reset</button></label>
+      <input type="text" id="title">
+      <label class="lb" for="loc">Edit location <button class="auto" data-auto="loc">Reset</button></label>
+      <input type="text" id="loc">
+    </section>
+  </div>
+
+  <footer>Area list from the Handover Master Control. Runs in your browser; e-mail addresses never leave this device.</footer>
+</div>
+<button class="jump" id="jump">Review and open &darr;</button>
+
+<script src="walkdown-data.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (x) => document.getElementById(x);
+  const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const DATA = (typeof WBS_DATA !== 'undefined') ? WBS_DATA : { generated: '', wbs: [], subs: {} };
+
+  // disciplines named in the text; checked by default = AR, EL, PI
+  const DISC = [
+    { k: 'Architecture', c: 'AR', on: true }, { k: 'Electrical', c: 'EL', on: true }, { k: 'Piping', c: 'PI', on: true },
+    { k: 'Civil', c: 'CI' }, { k: 'Structural', c: 'ST' }, { k: 'Mechanical', c: 'ME' }, { k: 'Instrumentation', c: 'IN' }, { k: 'Earthworks', c: '' }
+  ];
+  // invited but not named in the text
+  const ROLES = [{ k: 'H&S', label: 'H&S', on: true, hint: 'Cross-shifting: keep checked only who is on site.' }];
+
+  /* ---------- contacts kept in this browser only ---------- */
+  const BOOK_KEY = 'walkdown.book.v1';
+  const blank = () => ({ v: 1, sig: { name: '', title: '' }, groups: {}, eu: {}, sel: {} });
+  let book;
+  try { book = Object.assign(blank(), JSON.parse(localStorage.getItem(BOOK_KEY) || '{}')); } catch (e) { book = blank(); }
+  const save = () => { try { localStorage.setItem(BOOK_KEY, JSON.stringify(book)); } catch (e) { /* private mode */ } };
+  const list = (key) => (book.groups[key] = book.groups[key] || []);
+  const euList = (wbs) => (book.eu[wbs] = book.eu[wbs] || []);
+  const isOn = (key, def) => (key in book.sel ? book.sel[key] : !!def);
+  const EMAIL = /^[^\s@<>;,]+@[^\s@<>;,]+\.[^\s@<>;,]+$/;
+
+  /* ---------- state ---------- */
+  let CUR = null;
+  const dirty = {};
+
+  /* ---------- area ---------- */
+  function fillWbs(filter) {
+    const f = (filter || '').trim().toLowerCase();
+    const l = DATA.wbs.filter(w => !f || (w.wbs + ' ' + w.area).toLowerCase().includes(f));
+    $('wbsSelect').innerHTML = l.length ? l.map(w => `<option value="${esc(w.wbs)}">${esc(w.wbs)} - ${esc(w.area)}${w.elig === '?' ? '  (?)' : ''}</option>`).join('')
+      : '<option value="">No WBS matches</option>';
+    if (l.length && !l.find(w => CUR && w.wbs === CUR.wbs)) selectWbs(l[0].wbs);
+    else if (CUR) $('wbsSelect').value = CUR.wbs;
+  }
+  function selectWbs(wbs) {
+    CUR = DATA.wbs.find(w => w.wbs === wbs) || null;
+    if (!CUR) return;
+    $('wbsSelect').value = wbs;
+    try { localStorage.setItem('walkdown.lastWbs', wbs); } catch (e) { /* ignore */ }
+    dirty.areaText = dirty.scope = dirty.title = dirty.loc = dirty.sched = false;
+    $('euRef').innerHTML = CUR.endUser ? `End User in the Handover Master Control: <b>${esc(CUR.endUser)}</b>` : 'End User: not defined in the Handover Master Control.';
+    buildSubs();
+    autoAll();
+    renderGroups();
+    render();
+  }
+
+  /* ---------- subsystems ---------- */
+  const subsOf = () => (CUR && DATA.subs[CUR.wbs]) || [];
+  function buildSubs() {
+    const s = subsOf();
+    $('subsWrap').style.display = s.length ? '' : 'none';
+    $('subs').innerHTML = s.map((x, i) => `<label><input type="checkbox" class="sb" data-i="${i}">
+      <span><b>${esc(x.name || x.id)}</b> <span class="id">${esc(x.id)}</span></span>
+      ${x.mand === 'Yes' ? '<span class="pill m">Mandatory</span>' : ''}
+      ${x.disc ? `<span class="pill i" title="Disciplines with ITR already done">ITR: ${esc(x.disc)}</span>` : '<span class="pill i" style="visibility:hidden">.</span>'}</label>`).join('');
+    $('scope').placeholder = s.length ? 'Pick subsystems above, or type the scope' : 'No subsystems registered for this WBS. Type the scope, or leave empty to skip the paragraph';
+  }
+  const pickedSubs = () => [...document.querySelectorAll('#subs .sb:checked')].map(c => subsOf()[+c.dataset.i]);
+
+  /* ---------- auto fields (stop updating once edited; Reset brings them back) ---------- */
+  const area = () => $('areaText').value.trim() || (CUR ? CUR.area : 'the area');
+  function suffix() {
+    const p = pickedSubs(), all = subsOf();
+    return p.length && p.length < all.length ? ' - ' + p.map(x => x.name || x.id).join(', ') : '';
+  }
+  function timeText(t) {
+    const [h, m] = (t || '09:00').split(':').map(Number);
+    return `${(h % 12) || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+  }
+  function dateText(d) {
+    if (!d) return '';
+    const x = new Date(d + 'T12:00:00');
+    return `${WEEKDAYS[x.getDay()]}, ${MONTHS[x.getMonth()]} ${x.getDate()}, ${x.getFullYear()}`;
+  }
+  const AUTO = {
+    areaText: () => CUR ? CUR.area : '',
+    scope: () => { const p = pickedSubs(); return p.length ? p.map(x => x.name || x.id).join(', ') + '.' : ''; },
+    title: () => CUR ? `Official Walkdown - ${area()} (WBS ${CUR.wbs})${suffix()} [In-person]` : '',
+    loc: () => CUR ? `${CUR.wbs} - ${area()}` : '',
+    sched: () => {
+      const d = $('mDate').value;
+      return d ? `The walkdown is scheduled for ${dateText(d)}, at ${timeText($('mStart').value)}, at the ${area()}.`
+        : 'The walkdown is scheduled for (pick the date).';
+    }
+  };
+  function autoAll() {
+    Object.keys(AUTO).forEach(k => { if (!dirty[k]) $(k).value = AUTO[k](); });
+    document.querySelectorAll('[data-auto]').forEach(b => b.classList.toggle('show', !!dirty[b.dataset.auto]));
+  }
+
+  /* ---------- contact groups ---------- */
+  function groupHtml(o) {
+    // o: { id, key (storage), title, sel (checkbox key or null), selDef, tag, hint, items }
+    const on = o.sel ? isOn(o.sel, o.selDef) : true;
+    const items = o.items.length ? o.items.map((c, i) => `<div class="c">
+        <input type="checkbox" data-g="${esc(o.id)}" data-i="${i}" ${c.off ? '' : 'checked'} aria-label="Invite ${esc(c.name || c.email)}">
+        <span class="nm">${esc(c.name || '')}</span><span class="em">${esc(c.email)}</span>
+        <button class="x" data-g="${esc(o.id)}" data-del="${i}" title="Remove from this device">&times;</button></div>`).join('')
+      : `<div class="nobody">Nobody saved yet. Add the first person below.</div>`;
+    return `<div class="ghead">${o.sel ? `<label class="chk"><input type="checkbox" data-sel="${esc(o.sel)}" ${on ? 'checked' : ''}>${esc(o.title)}</label>`
+        : `<b style="font-size:14px">${esc(o.title)}</b>`}<span class="tagq">${esc(o.tag)}</span></div>
+      ${o.hint ? `<div class="hint">${esc(o.hint)}</div>` : ''}
+      <div class="clist">${items}</div>
+      <div class="add"><input class="nm" type="text" placeholder="Name" data-g="${esc(o.id)}"><input class="em" type="email" placeholder="e-mail" data-g="${esc(o.id)}">
+      <button data-add="${esc(o.id)}">Add</button></div>`;
+  }
+  let GROUPS = {};
+  function renderGroups() {
+    GROUPS = {};
+    const def = (id, o) => { GROUPS[id] = o; return o; };
+    $('g-eu').innerHTML = groupHtml(def('eu', { id: 'eu', title: CUR ? `End User for WBS ${CUR.wbs}` : 'End User', tag: 'Required',
+      items: CUR ? euList(CUR.wbs) : [], hint: 'Saved for this WBS only.' }));
+    $('discGroups').innerHTML = DISC.map(d => {
+      const id = 'd:' + d.k;
+      const g = def(id, { id, title: d.c ? `${d.k} (${d.c})` : d.k, sel: 'disc:' + d.k, selDef: d.on, tag: 'Optional', items: list(id) });
+      return `<div class="group ${isOn(g.sel, g.selDef) ? '' : 'off'}" data-box="${esc(id)}">${groupHtml(g)}</div>`;
+    }).join('');
+    $('roleGroups').innerHTML = ROLES.map(r => {
+      const id = 'r:' + r.k;
+      const g = def(id, { id, title: r.label, sel: 'role:' + r.k, selDef: r.on, tag: 'Optional', items: list(id), hint: r.hint });
+      return `<div class="group ${isOn(g.sel, g.selDef) ? '' : 'off'}" data-box="${esc(id)}">${groupHtml(g)}</div>`;
+    }).join('');
+    $('g-req').innerHTML = groupHtml(def('req', { id: 'req', title: 'Always Required', tag: 'Required', items: list('req'), hint: 'E.g. the Construction Leads group.' }));
+    $('g-opt').innerHTML = groupHtml(def('opt', { id: 'opt', title: 'Always Optional', tag: 'Optional', items: list('opt'), hint: 'E.g. the OKO-QAQC group.' }));
+  }
+
+  function addContact(gid) {
+    const nm = document.querySelector(`.add input.nm[data-g="${CSS.escape(gid)}"]`);
+    const em = document.querySelector(`.add input.em[data-g="${CSS.escape(gid)}"]`);
+    const email = em.value.trim(), name = nm.value.trim();
+    if (!EMAIL.test(email)) { em.classList.add('bad'); em.focus(); return; }
+    const items = GROUPS[gid].items;
+    if (items.some(c => c.email.toLowerCase() === email.toLowerCase())) { em.classList.add('bad'); em.focus(); return; }
+    items.push({ name, email });
+    save(); renderGroups(); render();
+    const again = document.querySelector(`.add input.nm[data-g="${CSS.escape(gid)}"]`);
+    if (again) again.focus();
+  }
+
+  /* ---------- attendees ---------- */
+  function attendees() {
+    const req = [], opt = [], seen = new Set();
+    const put = (arr, c) => { const k = c.email.toLowerCase(); if (!seen.has(k)) { seen.add(k); arr.push(c); } };
+    const live = (items) => items.filter(c => !c.off);
+    (CUR ? live(euList(CUR.wbs)) : []).forEach(c => put(req, c));
+    live(list('req')).forEach(c => put(req, c));
+    DISC.forEach(d => { if (isOn('disc:' + d.k, d.on)) live(list('d:' + d.k)).forEach(c => put(opt, c)); });
+    ROLES.forEach(r => { if (isOn('role:' + r.k, r.on)) live(list('r:' + r.k)).forEach(c => put(opt, c)); });
+    live(list('opt')).forEach(c => put(opt, c));
+    return { req, opt };
+  }
+  const fmt = (c) => c.name ? `${c.name} <${c.email}>` : c.email;
+  const disciplines = () => DISC.filter(d => isOn('disc:' + d.k, d.on)).map(d => d.k);
+  function joinList(a) {
+    if (!a.length) return '';
+    if (a.length === 1) return a[0];
+    if (a.length === 2) return a[0] + ' and ' + a[1];
+    return a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1];
+  }
+
+  /* ---------- description (model: Site Guard House invite, 26-Nov-2026) ---------- */
+  function buildBody() {
+    const A = area();
+    const p = [];
+    p.push(`${$('greeting').value},`);
+    p.push(`As part of the handover preparation for the ${A}${CUR ? ` (WBS ${CUR.wbs})` : ''}, we will proceed with the official walkdown for deficiency identification and closure planning.`);
+    const scope = $('scope').value.trim();
+    if (scope) p.push(`The walkdown will cover the following scope: ${scope}`);
+    let s = $('sched').value.trim();
+    if ($('reassess').checked) s += (s ? ' ' : '') + 'This remains subject to confirmation, as the schedule is being reassessed daily based on the progress of the works.';
+    if (s) p.push(s);
+    const notes = $('notes').value.trim();
+    if (notes) p.push(notes);
+    if ($('markup').checked) p.push('Please refer to the attached mark-up for the area breakdown.');
+    const d = disciplines();
+    p.push(`All disciplines relevant to the area scope are expected to assign representatives for this walkdown. For the ${A}, representatives from ${d.length ? joinList(d) + ' in particular' : 'the relevant disciplines'} are kindly requested to attend.`);
+    if ($('mentionEu').checked) {
+      const names = (CUR ? euList(CUR.wbs) : []).filter(c => !c.off && c.name).map(c => '@' + c.name);
+      p.push(names.length ? `${names.join(' / ')}, your attendance is also kindly requested, so the area can be properly assessed from the end-user perspective.`
+        : 'The End User should also assign the representatives they consider necessary to properly assess the area from the end-user perspective.');
+    }
+    p.push('This walkdown is the official opportunity to identify any inconsistencies, pending items, or concerns related to the project requirements before the final handover process.');
+    if ($('priority').checked) p.push('As this area is one of the project priorities, punctuality and proper attendance from all involved teams are highly appreciated.');
+    const sig = [$('sigName').value.trim(), $('sigTitle').value.trim()].filter(Boolean).join('\n');
+    p.push('Thank you, and best regards,' + (sig ? '\n\n' + sig : ''));
+    return p.join('\n\n');
+  }
+
+  /* ---------- Outlook on the web: opens a NEW, UNSENT event (no .ics, nothing auto-sent) ---------- */
+  function stamp(d, t, addMin) {
+    const x = new Date(`${d}T${t || '09:00'}:00`);
+    x.setMinutes(x.getMinutes() + (addMin || 0));
+    const p2 = (n) => String(Math.abs(n)).padStart(2, '0');
+    const off = -x.getTimezoneOffset();
+    return `${x.getFullYear()}-${p2(x.getMonth() + 1)}-${p2(x.getDate())}T${p2(x.getHours())}:${p2(x.getMinutes())}:00${off >= 0 ? '+' : '-'}${p2(Math.trunc(off / 60))}:${p2(off % 60)}`;
+  }
+  function outlookUrl() {
+    const d = $('mDate').value, t = $('mStart').value, dur = Math.max(15, Number($('mDur').value) || 60);
+    const a = attendees();
+    const q = {
+      rru: 'addevent', subject: $('title').value, startdt: stamp(d, t, 0), enddt: stamp(d, t, dur),
+      location: $('loc').value, body: buildBody(), allday: 'false'
+    };
+    if (a.req.length) q.to = a.req.map(c => c.email).join(',');
+    return 'https://outlook.office.com/calendar/action/compose?' + Object.keys(q).map(k => k + '=' + encodeURIComponent(q[k])).join('&');
+  }
+
+  /* ---------- render ---------- */
+  function people(id, cid, arr) {
+    $(cid).textContent = arr.length ? `(${arr.length})` : '';
+    $(id).className = 'fv' + (arr.length ? '' : ' none');
+    $(id).innerHTML = arr.length ? `<div class="ppl">${arr.map(c => `<span title="${esc(c.email)}">${esc(c.name || c.email)}</span>`).join('')}</div>` : 'Nobody yet';
+  }
+  function render() {
+    autoAll();
+    const a = attendees();
+    $('oTitle').textContent = $('title').value;
+    people('oReq', 'cReq', a.req);
+    people('oOpt', 'cOpt', a.opt);
+    const d = $('mDate').value;
+    $('oWhen').className = 'fv' + (d ? '' : ' none');
+    $('oWhen').textContent = d ? `${dateText(d)}, ${timeText($('mStart').value)} (${Math.max(15, Number($('mDur').value) || 60)} min), in person, no Teams` : 'Pick the date';
+    $('oLoc').textContent = $('loc').value;
+    $('oBody').textContent = buildBody();
+    const why = !CUR ? 'Pick a WBS.' : !d ? 'Pick the walkdown date to open the event.' : '';
+    $('why').textContent = why;
+    $('openOutlook').disabled = !!why;
+  }
+
+  /* ---------- copy ---------- */
+  function copy(text, btn) {
+    const done = () => { const o = btn.textContent; btn.textContent = 'Copied'; btn.classList.add('ok'); setTimeout(() => { btn.textContent = o; btn.classList.remove('ok'); }, 1200); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => fallback(text, done));
+    else fallback(text, done);
+  }
+  function fallback(text, done) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ } ta.remove();
+  }
+
+  /* ---------- events ---------- */
+  $('wbsFilter').addEventListener('input', (e) => fillWbs(e.target.value));
+  $('wbsSelect').addEventListener('change', (e) => selectWbs(e.target.value));
+  $('subs').addEventListener('change', render);
+  $('selAll').onclick = () => { document.querySelectorAll('#subs .sb').forEach(c => { c.checked = true; }); render(); };
+  $('selNone').onclick = () => { document.querySelectorAll('#subs .sb').forEach(c => { c.checked = false; }); render(); };
+  $('selMand').onclick = () => { document.querySelectorAll('#subs .sb').forEach(c => { c.checked = subsOf()[+c.dataset.i].mand === 'Yes'; }); render(); };
+  Object.keys(AUTO).forEach(k => $(k).addEventListener('input', () => { dirty[k] = true; render(); }));
+  document.querySelectorAll('[data-auto]').forEach(b => b.addEventListener('click', () => { dirty[b.dataset.auto] = false; render(); }));
+  ['mDate', 'mStart', 'mDur', 'notes', 'reassess', 'markup', 'priority', 'greeting', 'mentionEu'].forEach(k => {
+    $(k).addEventListener('input', render); $(k).addEventListener('change', render);
+  });
+  ['sigName', 'sigTitle'].forEach(k => $(k).addEventListener('input', () => { book.sig[k === 'sigName' ? 'name' : 'title'] = $(k).value; save(); render(); }));
+
+  // contact groups (delegated: the lists are re-drawn on every change)
+  const form = document.querySelector('.wrap');
+  form.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.dataset.sel) {
+      book.sel[t.dataset.sel] = t.checked; save();
+      const box = t.closest('[data-box]'); if (box) box.classList.toggle('off', !t.checked);
+      render();
+    } else if (t.dataset.g && t.dataset.i != null && t.type === 'checkbox') {
+      const c = GROUPS[t.dataset.g].items[+t.dataset.i];
+      if (t.checked) delete c.off; else c.off = true;
+      save(); render();
+    }
+  });
+  form.addEventListener('click', (e) => {
+    const add = e.target.closest('[data-add]');
+    if (add) { addContact(add.dataset.add); return; }
+    const del = e.target.closest('[data-del]');
+    if (del) {
+      const items = GROUPS[del.dataset.g].items, c = items[+del.dataset.del];
+      if (confirm(`Remove ${c.name || c.email} from this device?`)) { items.splice(+del.dataset.del, 1); save(); renderGroups(); render(); }
+    }
+  });
+  form.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.closest('.add')) { e.preventDefault(); addContact(e.target.dataset.g); }
+  });
+  form.addEventListener('input', (e) => { if (e.target.closest('.add')) e.target.classList.remove('bad'); });
+
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
+    const a = attendees(), k = b.dataset.copy;
+    const t = k === 'title' ? $('title').value : k === 'loc' ? $('loc').value : k === 'body' ? buildBody()
+      : (k === 'req' ? a.req : a.opt).map(fmt).join('; ');
+    copy(t, b);
+  }));
+  $('openOutlook').addEventListener('click', () => { if (!$('openOutlook').disabled) window.open(outlookUrl(), '_blank', 'noopener'); });
+
+  // contacts file (stays with the user; never uploaded anywhere by this page)
+  $('exportBook').onclick = () => {
+    const blob = new Blob([JSON.stringify(book, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'walkdown-contacts.json';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  };
+  $('importBook').onclick = () => $('importFile').click();
+  $('importFile').onchange = (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    f.text().then(txt => {
+      const inc = JSON.parse(txt);
+      if (!inc || inc.v !== 1 || typeof inc.groups !== 'object') throw new Error('format');
+      // merge: keep what is here, add what is new
+      const merge = (dst, src) => (src || []).forEach(c => { if (c && EMAIL.test(c.email || '') && !dst.some(x => x.email.toLowerCase() === c.email.toLowerCase())) dst.push({ name: String(c.name || ''), email: c.email }); });
+      Object.keys(inc.groups).forEach(k => merge(list(k), inc.groups[k]));
+      Object.keys(inc.eu || {}).forEach(k => merge(euList(k), inc.eu[k]));
+      if (!book.sig.name && inc.sig) book.sig = { name: String(inc.sig.name || ''), title: String(inc.sig.title || '') };
+      save(); loadSig(); renderGroups(); render();
+      alert('Contacts imported.');
+    }).catch(() => alert('This file is not a Walkdown contacts export.')).finally(() => { e.target.value = ''; });
+  };
+  $('clearBook').onclick = () => {
+    if (!confirm('Remove every saved contact and your signature from this browser? This cannot be undone (unless you exported them).')) return;
+    book = blank(); save(); loadSig(); renderGroups(); render();
+  };
+
+  // tablet and phone: shortcut to the output, hidden once it is on screen
+  $('jump').onclick = () => document.querySelector('.out').scrollIntoView({ behavior: 'smooth' });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((en) => $('jump').classList.toggle('hide', en[0].isIntersecting)).observe(document.querySelector('.out'));
+  }
+
+  /* ---------- init ---------- */
+  function loadSig() { $('sigName').value = book.sig.name || ''; $('sigTitle').value = book.sig.title || ''; }
+  loadSig();
+  $('greeting').value = new Date().getHours() < 12 ? 'Good morning' : 'Good afternoon';
+  if (DATA.generated) {
+    const g = DATA.generated.split('-');
+    $('dataDate').textContent = `Area list updated ${+g[2]}-${MONTHS[+g[1] - 1].slice(0, 3)}-${g[0]}`;
+  }
+  let last = ''; try { last = localStorage.getItem('walkdown.lastWbs') || ''; } catch (e) { last = ''; }
+  fillWbs('');
+  if (last && DATA.wbs.find(w => w.wbs === last)) selectWbs(last);
+  if (!DATA.wbs.length) { $('euRef').textContent = 'Area list not loaded.'; render(); }
+})();
+</script>
+</body>
+</html>
