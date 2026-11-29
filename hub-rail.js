@@ -67,7 +67,7 @@
       item('/#all', 'users', 'All users', cat === 'all') +
       item('/#ref', 'book', 'Reference', cat === 'ref') +
       '<div class="hr-sep"></div><div class="hr-grp">Links</div>' +
-      item('https://gminingventures.sharepoint.com/sites/OKO-QAQC/Documents%20partages/QAQC%20Dashboards/CONFIG/QAQC_Home.html', 'ext', 'QA/QC Control Center', false, true) +
+      item('https://gminingventures.sharepoint.com/sites/OKO-QAQC/Documents%20partages/QAQC%20Dashboards/CONFIG/QAQC_Control_Center.html', 'ext', 'QA/QC Control Center', false, true) +
       item('https://gminingventures.sharepoint.com/sites/OKO-QAQC', 'folder', 'OKO-QAQC SharePoint', false, true) +
     '</div>';
   document.body.insertBefore(nav, document.body.firstChild);
