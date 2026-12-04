@@ -479,6 +479,10 @@
     return p.join('\n\n');
   }
 
+  // Outlook on the web reads the deeplink body as HTML: plain "\n" collapses into one block of text.
+  // Keep the paragraph structure with <br> (no bold or styling). The Copy button stays plain text.
+  const bodyHtml = () => esc(buildBody()).replace(/\r?\n/g, '<br>');
+
   /* ---------- Outlook on the web: opens a NEW, UNSENT event (no .ics, nothing auto-sent) ---------- */
   function stamp(d, t, addMin) {
     const x = new Date(`${d}T${t || '09:00'}:00`);
@@ -492,7 +496,7 @@
     const a = attendees();
     const q = {
       rru: 'addevent', subject: $('title').value, startdt: stamp(d, t, 0), enddt: stamp(d, t, dur),
-      location: $('loc').value, body: buildBody(), allday: 'false'
+      location: $('loc').value, body: bodyHtml(), allday: 'false'
     };
     if (a.req.length) q.to = a.req.map(c => c.email).join(',');
     return 'https://outlook.office.com/calendar/action/compose?' + Object.keys(q).map(k => k + '=' + encodeURIComponent(q[k])).join('&');
